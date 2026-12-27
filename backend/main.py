@@ -1,5 +1,6 @@
 """FastAPI backend: receives HTTP requests and runs SQL for each one."""
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Response
@@ -17,11 +18,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Task Manager API", lifespan=lifespan)
 
+# On Render, set FRONTEND_URL to the Vercel link of the frontend.
+ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+if os.getenv("FRONTEND_URL"):
+    # Browsers send the address without a trailing "/"
+    ALLOWED_ORIGINS.append(os.environ["FRONTEND_URL"].strip().rstrip("/"))
+
 # >>> CONNECTION 2: allow the browser page on port 3000 to call this server
 # on port 8000. Without this the browser blocks the response (CORS).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

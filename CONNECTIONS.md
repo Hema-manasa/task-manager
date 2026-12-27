@@ -10,8 +10,8 @@ Browser (Next.js, port 3000)  --HTTP + JSON-->  FastAPI (port 8000)  --SQL-->  b
 
 | # | Connection | File and line | Code |
 |---|---|---|---|
-| 1 | Frontend → backend | [api.ts line 4](frontend/app/lib/api.ts#L4) and [line 17](frontend/app/lib/api.ts#L17) | `API_URL = "http://localhost:8000"`, then `fetch(...)` |
-| 2 | Backend accepts the frontend | [main.py line 22](backend/main.py#L22) | `app.add_middleware(CORSMiddleware, ...)` |
+| 1 | Frontend → backend | [api.ts line 6](frontend/app/lib/api.ts#L6) and [line 21](frontend/app/lib/api.ts#L21) | `API_URL` (local address unless `NEXT_PUBLIC_API_URL` is set), then `fetch(...)` |
+| 2 | Backend accepts the frontend | [main.py line 29](backend/main.py#L29) | `app.add_middleware(CORSMiddleware, ...)` |
 | 3 | Backend → database | [database.py line 14](backend/database.py#L14) | `sqlite3.connect(DB_PATH, ...)` |
 
 Search the code for `>>> CONNECTION` to jump to them.
@@ -20,12 +20,12 @@ Search the code for `>>> CONNECTION` to jump to them.
 
 | What you do | page.tsx | api.ts | main.py | SQL |
 |---|---|---|---|---|
-| Open the page | line 65 `getTasks()` | line 33 | line 79 `@app.get("/tasks")` | `SELECT` all |
-| Click Edit | line 120 `getTask()` | line 34 | line 86 `@app.get("/tasks/{task_id}")` | `SELECT` one |
-| Click Add task | line 107 `createTask()` | line 35 | line 92 `@app.post` | `INSERT` |
-| Click Save changes | line 130 `replaceTask()` | line 36 | line 103 `@app.put` | `UPDATE` |
-| Tick the checkbox | line 268 `updateTask()` | line 38 | line 115 `@app.patch` | `UPDATE` |
-| Click Delete, then confirm | line 141 `deleteTask()` | line 40 | line 128 `@app.delete` | `DELETE` |
+| Open the page | line 65 `getTasks()` | line 37 | line 86 `@app.get("/tasks")` | `SELECT` all |
+| Click Edit | line 120 `getTask()` | line 38 | line 93 `@app.get("/tasks/{task_id}")` | `SELECT` one |
+| Click Add task | line 107 `createTask()` | line 39 | line 99 `@app.post` | `INSERT` |
+| Click Save changes | line 130 `replaceTask()` | line 40 | line 110 `@app.put` | `UPDATE` |
+| Tick the checkbox | line 268 `updateTask()` | line 42 | line 122 `@app.patch` | `UPDATE` |
+| Click Delete, then confirm | line 141 `deleteTask()` | line 44 | line 135 `@app.delete` | `DELETE` |
 
 ## Follow one request: adding a task
 
@@ -68,3 +68,12 @@ npm --prefix frontend run dev
 - Interactive API page, where you can try each endpoint by hand: http://localhost:8000/docs
 
 The database file `backend/tasks.db` is created automatically when the backend starts.
+
+## Deployed (Vercel + Render)
+
+| Where | Environment variable | Value |
+|---|---|---|
+| Vercel (frontend) | `NEXT_PUBLIC_API_URL` | the Render backend link |
+| Render (backend) | `FRONTEND_URL` | the Vercel frontend link |
+
+Redeploy Vercel after adding its variable, because the value is built into the page.

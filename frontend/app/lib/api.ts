@@ -1,7 +1,11 @@
 // Every request the frontend sends to the backend goes through this file.
 
 // >>> CONNECTION 1: the address of the FastAPI server (FRONTEND -> BACKEND)
-export const API_URL = "http://localhost:8000";
+// On Vercel, set NEXT_PUBLIC_API_URL to the Render backend link.
+// Without it (on your computer) the local backend is used.
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+).replace(/\/+$/, ""); // drop a trailing "/"
 
 export type Task = {
   id: number;
